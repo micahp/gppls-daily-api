@@ -428,7 +428,7 @@
         el('beginBtn').addEventListener('click', begin);
         el('newBtn').addEventListener('click', () => { store.del(SAVE_KEY); begin(); });
         el('autoplay').addEventListener('change', (e) => { prefs.autoplay = e.target.checked; savePrefs(); });
-        el('restartBtn').addEventListener('click', () => { if (confirm('Start the story over? Your endings stay unlocked.')) restart(); });
+        el('restartBtn').addEventListener('click', () => { restart(); });
         el('homeBtn').addEventListener('click', () => { el('game').hidden = true; el('titleScreen').hidden = false; renderTitle(); window.scrollTo(0, 0); });
         document.querySelectorAll('.soundtrack-btn').forEach((b) => b.addEventListener('click', openSoundtrack));
         el('closeSoundtrack').addEventListener('click', () => el('soundtrack').close());
