@@ -3,6 +3,7 @@
     const TRACKS = window.TRACKS;
     const ENDINGS = window.ENDINGS;
     const FIRST_SCENE = 'cold-open';
+    const LIVE_API = 'https://gppls-daily-api.innovativehype.xyz';
     const SAVE_KEY = 'sf2sf.save.v1';
     const PREFS_KEY = 'sf2sf.prefs.v1';
     const ENDINGS_KEY = 'sf2sf.endings.v1';
@@ -23,7 +24,8 @@
     // Where the gppls-daily-api server lives. Same origin when this page is served by it.
     function apiBase() {
         const fromUrl = new URLSearchParams(location.search).get('api');
-        const base = fromUrl || prefs.api || (location.protocol === 'file:' ? 'http://localhost:3000' : '');
+        const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+        const base = fromUrl || prefs.api || (location.protocol === 'file:' ? 'http://localhost:3000' : local ? '' : LIVE_API);
         return base.replace(/\/+$/, '');
     }
 
@@ -36,6 +38,13 @@
 
     function resolveTracks() {
         const auto = {};
+        // gppls daily <n>.mp3 files, by day number (mp3 preferred over wav)
+        const byDay = {};
+        for (const file of library) {
+            const m = /gppls daily (\d+)\.(mp3|wav)$/i.exec(file);
+            if (m && (!byDay[m[1]] || /mp3$/i.test(file))) byDay[m[1]] = file;
+        }
+        for (const id of Object.keys(TRACKS)) if (TRACKS[id].day && byDay[TRACKS[id].day]) auto[id] = byDay[TRACKS[id].day];
         for (const file of library) {
             const n = norm(file);
             const hits = Object.keys(TRACKS).filter((id) =>
